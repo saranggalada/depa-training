@@ -1,0 +1,25 @@
+FROM alpine:3.17.1
+
+RUN apk update && apk add cryptsetup fuse curl python3 git jq bash
+
+RUN python3 -m ensurepip
+
+# Install kbs-client for CoCo attestation and key retrieval.
+# The binary is expected to be pre-built and placed in external/confidential-containers/bin/.
+# Build from https://github.com/confidential-containers/guest-components
+COPY external/confidential-containers/bin/kbs-client /bin/
+
+# Install MinIO client (mc) for S3-compatible storage access
+RUN wget -O /bin/mc https://dl.min.io/client/mc/release/linux-amd64/mc && chmod +x /bin/mc
+
+COPY src/encfs/encfs-coco.sh /encfs-coco.sh
+RUN chmod +x /encfs-coco.sh; date > /made-date
+
+# Install contract ledger client
+COPY external/contract-ledger/pyscitt/dist/pyscitt-0.0.1-py3-none-any.whl .
+RUN pip3 install pyscitt-0.0.1-py3-none-any.whl
+
+# Install OPA and copy policy
+RUN wget -O opa https://github.com/open-policy-agent/opa/releases/download/v0.53.0/opa_linux_amd64_static
+RUN chmod 755 ./opa
+COPY src/policy/policy-coco.rego ./policy.rego

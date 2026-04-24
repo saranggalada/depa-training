@@ -7,7 +7,7 @@
             "trained_model_output_path": "/mnt/remote/output"
         },
         "model_type": "safetensors",
-        "is_private": true,
+        "is_private": false,
         "privacy_params": {
             "max_grad_norm": 0.1,
             "epsilon": 1.5,
@@ -29,6 +29,6 @@
                 "cycle_momentum": false
             }
         },
-        "total_epochs": 1
+        "total_epochs": 10
     }
 }

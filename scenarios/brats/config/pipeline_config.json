@@ -41,7 +41,7 @@
           "trained_model_output_path": "/mnt/remote/output"
         },
         "model_type": "safetensors",
-        "is_private": true,
+        "is_private": false,
         "privacy_params": {
           "max_grad_norm": 0.1,
           "epsilon": 1.5,
@@ -63,7 +63,7 @@
             "cycle_momentum": false
           }
         },
-        "total_epochs": 1,
+        "total_epochs": 10,
         "model_config": {
           "submodules": {
             "ConvBlock2d": {
@@ -79,10 +79,9 @@
                   }
                 },
                 "norm1": {
-                  "class": "nn.GroupNorm",
+                  "class": "nn.InstanceNorm2d",
                   "params": {
-                    "num_groups": 1,
-                    "num_channels": "$mid_ch"
+                    "num_features": "$mid_ch"
                   }
                 },
                 "conv2": {
@@ -96,10 +95,9 @@
                   }
                 },
                 "norm2": {
-                  "class": "nn.GroupNorm",
+                  "class": "nn.InstanceNorm2d",
                   "params": {
-                    "num_groups": 1,
-                    "num_channels": "$out_ch"
+                    "num_features": "$out_ch"
                   }
                 }
               },
@@ -173,10 +171,9 @@
                   }
                 },
                 "norm1": {
-                  "class": "nn.GroupNorm",
+                  "class": "nn.InstanceNorm2d",
                   "params": {
-                    "num_groups": 1,
-                    "num_channels": "$out_ch"
+                    "num_features": "$out_ch"
                   }
                 }
               },
@@ -639,15 +636,15 @@
             "grayscale": true,
             "to_tensor": true,
             "binarize": true,
+            "binarize_target_only": true,
             "binarize_threshold": 0
           },
           "filtering": {
             "filter_empty_targets": true
           },
           "splits": {
-            "train": 0.7,
+            "train": 0.8,
             "val": 0.2,
-            "test": 0.1,
             "random_state": 42
           }
         },
@@ -682,24 +679,30 @@
           {
             "name": "dice_score",
             "params": {
-              "threshold": 0.3
+              "threshold": 0.5,
+              "aggregate": "mean_per_slice",
+              "skip_empty_targets": true
             }
           },
           {
             "name": "jaccard_index",
             "params": {
-              "threshold": 0.3
+              "threshold": 0.5,
+              "aggregate": "mean_per_slice",
+              "skip_empty_targets": true
             }
           },
           {
             "name": "hausdorff_distance",
             "params": {
-              "threshold": 0.3
+              "threshold": 0.5,
+              "aggregate": "mean_per_slice",
+              "skip_empty_targets": true
             }
           }
         ],
         "task_type": "segmentation",
-        "threshold": 0.3
+        "threshold": 0.5
       }
     }
   ]

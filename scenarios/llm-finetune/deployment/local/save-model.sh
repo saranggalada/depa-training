@@ -6,7 +6,7 @@
 #
 # Usage:
 #   bash save-model.sh                                                                      # default: phi-2
-#   HF_MODEL_ID=HuggingFaceTB/SmolLM2-135M MODEL_LOCAL_NAME=smollm2-135m bash save-model.sh # CPU test model
+#   HF_MODEL_ID=HuggingFaceTB/SmolLM2-135M bash save-model.sh # CPU test model
 
 set -e
 

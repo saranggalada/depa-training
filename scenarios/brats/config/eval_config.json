@@ -1,23 +1,29 @@
 {
     "task_type": "segmentation",
-    "threshold": 0.3,
+    "threshold": 0.5,
     "metrics": [
         {
             "name": "dice_score",
             "params": {
-                "threshold": 0.3
+                "threshold": 0.5,
+                "aggregate": "mean_per_slice",
+                "skip_empty_targets": true
             }
         },
         {
             "name": "jaccard_index",
             "params": {
-                "threshold": 0.3
+                "threshold": 0.5,
+                "aggregate": "mean_per_slice",
+                "skip_empty_targets": true
             }
         },
         {
             "name": "hausdorff_distance",
             "params": {
-                "threshold": 0.3
+                "threshold": 0.5,
+                "aggregate": "mean_per_slice",
+                "skip_empty_targets": true
             }
         }
     ]

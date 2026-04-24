@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: depa-training-brats
+  labels:
+    app: depa-training
+    scenario: brats
+spec:
+  runtimeClassName: kata-cc
+  restartPolicy: Never
+  containers:
+  - name: depa-training
+    image: ${CONTAINER_REGISTRY}/depa-training:latest
+    command: ["/bin/bash", "run.sh"]
+    resources:
+      requests:
+        cpu: "3"
+        memory: "12Gi"
+      limits:
+        cpu: "3"
+        memory: "12Gi"
+    volumeMounts:
+    - name: remotemounts
+      mountPath: /mnt/remote
+
+  - name: encrypted-storage-sidecar
+    image: ${CONTAINER_REGISTRY}/depa-training-encfs-coco:latest
+    command: ["/encfs-coco.sh"]
+    securityContext:
+      privileged: true
+    env:
+    - name: EncfsSideCarArgs
+      value: "${ENCRYPTED_FILESYSTEM_INFORMATION}"
+    - name: ContractService
+      value: "${CONTRACT_SERVICE_URL}"
+    - name: ContractServiceParameters
+      value: "${CONTRACT_SERVICE_PARAMETERS}"
+    - name: Contracts
+      value: "${CONTRACTS}"
+    - name: PipelineConfiguration
+      value: "${PIPELINE_CONFIGURATION}"
+    - name: KBS_URL
+      value: "${KBS_URL}"
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "2Gi"
+      limits:
+        cpu: "500m"
+        memory: "2Gi"
+    volumeMounts:
+    - name: remotemounts
+      mountPath: /mnt/remote
+
+  volumes:
+  - name: remotemounts
+    emptyDir: {}

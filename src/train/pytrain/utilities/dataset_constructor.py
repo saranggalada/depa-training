@@ -558,17 +558,21 @@ class DirectorySplitDataset(Dataset):
                 return data, second_item
             else:
                 # It's (input_path, target_path)
-                input_data = self._load_file(first_item)
-                target_data = self._load_file(second_item)
+                input_data = self._load_file(first_item, is_target=False)
+                target_data = self._load_file(second_item, is_target=True)
                 return input_data, target_data
         else:
             # Single file path
             return self._load_file(sample)
     
-    def _load_file(self, file_path: str):
-        """Load individual file based on data type"""
+    def _load_file(self, file_path: str, is_target: bool = False):
+        """Load individual file based on data type.
+
+        For paired (input, target) image samples, pass is_target=False for inputs and
+        is_target=True for targets so optional binarization can apply to masks only.
+        """
         if self.data_type == 'image':
-            return self._load_image(file_path)
+            return self._load_image(file_path, is_target=is_target)
         elif self.data_type == 'text':
             return self._load_text(file_path)
         elif self.data_type == 'audio':
@@ -578,7 +582,7 @@ class DirectorySplitDataset(Dataset):
             with open(file_path, 'rb') as f:
                 return f.read()
     
-    def _load_image(self, image_path: str):
+    def _load_image(self, image_path: str, is_target: bool = False):
         """Load and preprocess image"""
         image_config = self.config.get('image_config', {})
         
@@ -597,9 +601,11 @@ class DirectorySplitDataset(Dataset):
         if image_config.get('to_tensor', True):
             img = ToTensor()(img)
             
-            # Binarize if specified
+            # Binarize if specified (optionally masks/targets only; see binarize_target_only)
             if image_config.get('binarize', False):
-                img = (img > image_config.get('binarize_threshold', 0)).float()
+                target_only = image_config.get('binarize_target_only', False)
+                if not target_only or is_target:
+                    img = (img > image_config.get('binarize_threshold', 0)).float()
         
         if self.transform:
             img = self.transform(img)

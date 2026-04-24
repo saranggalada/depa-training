@@ -80,6 +80,86 @@ def hausdorff_distance_np(y_pred: np.ndarray, y_true: np.ndarray, threshold: flo
     return float(max(directed_hausdorff(pred_pts, true_pts)[0],
                      directed_hausdorff(true_pts, pred_pts)[0]))
 
+
+def _target_slice_is_empty(y_true_2d: np.ndarray, threshold: float) -> bool:
+    return bool(np.all(y_true_2d <= threshold))
+
+
+def _mean_per_slice_metric(
+    y_pred: np.ndarray,
+    y_true: np.ndarray,
+    threshold: float,
+    skip_empty_targets: bool,
+    slice_fn,
+) -> float:
+    """Stack of 2D slices (N, H, W): compute metric per slice, then mean (optionally skip empty GT)."""
+    if y_pred.ndim != 3:
+        return float(slice_fn(y_pred, y_true, threshold))
+    scores = []
+    for i in range(y_pred.shape[0]):
+        yt = y_true[i]
+        yp = y_pred[i]
+        if skip_empty_targets and _target_slice_is_empty(yt, threshold):
+            continue
+        scores.append(float(slice_fn(yp, yt, threshold)))
+    if not scores:
+        return float("nan")
+    return float(np.mean(scores))
+
+
+def _dice_metric_fn(yp, yt, p, m):
+    p = p or {}
+    thresh = float(p.get("threshold", 0.5))
+    agg = p.get("aggregate")
+    if agg is None and m.get("task") == "segmentation" and yp is not None and yp.ndim == 3:
+        agg = "mean_per_slice"
+    elif agg is None:
+        agg = "global"
+    skip = p.get("skip_empty_targets", True)
+    if agg == "mean_per_slice" and yp.ndim == 3:
+        return _mean_per_slice_metric(yp, yt, thresh, skip, lambda a, b, t: dice_score_np(a, b, threshold=t))
+    return dice_score_np(yp, yt, threshold=thresh)
+
+
+def _jaccard_metric_fn(yp, yt, p, m):
+    p = p or {}
+    thresh = float(p.get("threshold", 0.5))
+    agg = p.get("aggregate")
+    if agg is None and m.get("task") == "segmentation" and yp is not None and yp.ndim == 3:
+        agg = "mean_per_slice"
+    elif agg is None:
+        agg = "global"
+    skip = p.get("skip_empty_targets", True)
+    if agg == "mean_per_slice" and yp.ndim == 3:
+        return _mean_per_slice_metric(yp, yt, thresh, skip, lambda a, b, t: jaccard_index_np(a, b, threshold=t))
+    return jaccard_index_np(yp, yt, threshold=thresh)
+
+
+def _hausdorff_metric_fn(yp, yt, p, m):
+    p = p or {}
+    thresh = float(p.get("threshold", 0.5))
+    agg = p.get("aggregate")
+    if agg is None and m.get("task") == "segmentation" and yp is not None and yp.ndim == 3:
+        agg = "mean_per_slice"
+    elif agg is None:
+        agg = "global"
+    skip = p.get("skip_empty_targets", True)
+    if agg == "mean_per_slice" and yp.ndim == 3:
+        scores = []
+        for i in range(yp.shape[0]):
+            yt_i = yt[i]
+            yp_i = yp[i]
+            if skip and _target_slice_is_empty(yt_i, thresh):
+                continue
+            h = hausdorff_distance_np(yp_i, yt_i, threshold=thresh)
+            if np.isfinite(h):
+                scores.append(h)
+        if not scores:
+            return float("nan")
+        return float(np.mean(scores))
+    return hausdorff_distance_np(yp, yt, threshold=thresh)
+
+
 # --- Metric registry format:
 #   "metric_name": {
 #       "fn": callable(y_pred, y_true, params, meta) -> scalar|array|tuple|string,
@@ -160,19 +240,19 @@ METRIC_REGISTRY: Dict[str, Dict[str, Any]] = {
         "filename": "roc_curve.png"
     },
 
-    # Segmentation
+    # Segmentation (default: mean per 2D slice, skip empty GT — matches typical BraTS/Kaggle loops)
     "dice_score": {
-        "fn": lambda yp, yt, p, m: dice_score_np(yp, yt, threshold=p.get("threshold", 0.5)),
+        "fn": _dice_metric_fn,
         "output": "scalar",
         "requires_proba": False
     },
     "jaccard_index": {
-        "fn": lambda yp, yt, p, m: jaccard_index_np(yp, yt, threshold=p.get("threshold", 0.5)),
+        "fn": _jaccard_metric_fn,
         "output": "scalar",
         "requires_proba": False
     },
     "hausdorff_distance": {
-        "fn": lambda yp, yt, p, m: hausdorff_distance_np(yp, yt, threshold=p.get("threshold", 0.5)),
+        "fn": _hausdorff_metric_fn,
         "output": "scalar",
         "requires_proba": False
     },
@@ -215,6 +295,27 @@ def parse_metrics_config(metrics_config: Union[List[Any], None]) -> List[Dict[st
     return parsed
 
 
+def _stack_2d_slice_predictions(preds_list, targets_list):
+    """Build (N, H, W) float arrays from lists of per-slice 2D arrays.
+
+    Using np.stack avoids ambiguous object-dtype arrays when shapes match; keeps
+    ndim==3 so segmentation metrics use mean-per-slice aggregation.
+    """
+    if not preds_list:
+        return np.array([]), None
+    first = preds_list[0]
+    if not isinstance(first, np.ndarray) or first.ndim != 2:
+        return np.array(preds_list), (np.array(targets_list) if targets_list else None)
+    shapes = {np.asarray(x).shape for x in preds_list}
+    if len(shapes) != 1:
+        return np.array(preds_list), (np.array(targets_list) if targets_list else None)
+    y_pred_all = np.stack([np.asarray(x) for x in preds_list], axis=0)
+    y_true_all = None
+    if targets_list:
+        y_true_all = np.stack([np.asarray(x) for x in targets_list], axis=0)
+    return y_pred_all, y_true_all
+
+
 def compute_metrics(preds_list, targets_list, test_loss=None, config=None):
     metrics = parse_metrics_config(config.get("metrics", []))
     task_type = config.get("task_type", "")
@@ -225,10 +326,7 @@ def compute_metrics(preds_list, targets_list, test_loss=None, config=None):
     if len(preds_list) == 0:
         raise ValueError("Predictions on test set are empty. Please check the test loader.")
 
-    # y_pred_all = torch.cat(preds_list, dim=0).numpy()
-    # y_true_all = torch.cat(targets_list, dim=0).numpy() if len(targets_list) else None
-    y_pred_all = np.array(preds_list)
-    y_true_all = np.array(targets_list) if len(targets_list) else None
+    y_pred_all, y_true_all = _stack_2d_slice_predictions(preds_list, targets_list)
 
     # ------------------------
     # Auto-choose default metrics if none provided

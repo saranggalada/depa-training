@@ -13,15 +13,15 @@
         "grayscale": true,
         "to_tensor": true,
         "binarize": true,
+        "binarize_target_only": true,
         "binarize_threshold": 0
     },
     "filtering": {
         "filter_empty_targets": true
     },
     "splits": {
-        "train": 0.7,
+        "train": 0.8,
         "val": 0.2,
-        "test": 0.1,
         "random_state": 42
     }
 }

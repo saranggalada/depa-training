@@ -12,7 +12,7 @@ docker build -f ci/Dockerfile.train src -t depa-training:latest
 # docker build -f ci/Dockerfile.llm-train src -t depa-llm-finetune:latest
 
 # Build LLM fine-tuning container (CPU — for local sanity testing)
-docker build -f ci/Dockerfile.llm-train-cpu src -t depa-llm-finetune-cpu:latest
+# docker build -f ci/Dockerfile.llm-train-cpu src -t depa-llm-finetune-cpu:latest
 
 # Build encrypted filesystem sidecar
 pushd external/confidential-sidecar-containers

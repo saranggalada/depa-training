@@ -13,10 +13,9 @@
                     }
                 },
                 "norm1": {
-                    "class": "nn.GroupNorm",
+                    "class": "nn.InstanceNorm2d",
                     "params": {
-                        "num_groups": 1,
-                        "num_channels": "$mid_ch"
+                        "num_features": "$mid_ch"
                     }
                 },
                 "conv2": {
@@ -30,10 +29,9 @@
                     }
                 },
                 "norm2": {
-                    "class": "nn.GroupNorm",
+                    "class": "nn.InstanceNorm2d",
                     "params": {
-                        "num_groups": 1,
-                        "num_channels": "$out_ch"
+                        "num_features": "$out_ch"
                     }
                 }
             },
@@ -107,10 +105,9 @@
                     }
                 },
                 "norm1": {
-                    "class": "nn.GroupNorm",
+                    "class": "nn.InstanceNorm2d",
                     "params": {
-                        "num_groups": 1,
-                        "num_channels": "$out_ch"
+                        "num_features": "$out_ch"
                     }
                 }
             },

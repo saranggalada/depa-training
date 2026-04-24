@@ -29,15 +29,32 @@ try:
 except ImportError:
     pass
 
-try:
-    from .xgb_train import Train_XGB
-except ImportError:
-    pass
+# Train_XGB is imported lazily in execute_pipeline. Eager import pulls in
+# dp-xgboost, which can fail if setuptools/pkg_resources is unavailable or
+# if dp-xgboost raises NameError (not ImportError) in that situation—breaking
+# DL-only pipelines that never use XGBoost.
 
 try:
     from .llm.llm_finetune import LLM_Finetune
 except ImportError:
     pass
+
+
+def _resolve_step_class(step_name):
+    """Resolve a pipeline step class; lazy-load optional trainers."""
+    cls = globals().get(step_name)
+    if cls is not None:
+        return cls
+    if step_name == "Train_XGB":
+        try:
+            from .xgb_train import Train_XGB
+
+            return Train_XGB
+        except Exception as e:
+            print(f"Error: could not load Train_XGB ({e})")
+            return None
+    return None
+
 
 class PipelineExecutor:
     def __init__(self):
@@ -56,7 +73,7 @@ class PipelineExecutor:
             step_config = step.get('config', {})
             
             # Dynamically instantiate the class based on the step name
-            step_class = globals().get(step_name)
+            step_class = _resolve_step_class(step_name)
             if step_class is not None and issubclass(step_class, TaskBase):
                 # Instantiate the class and execute the step with configuration
                 step_instance = step_class()

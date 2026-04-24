@@ -1,0 +1,70 @@
+{
+  "filesystems": [
+    {
+      "storage_url": "",
+      "read_write": false,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    },
+    {
+      "storage_url": "",
+      "read_write": false,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    },
+    {
+      "storage_url": "",
+      "read_write": false,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    },
+    {
+      "storage_url": "",
+      "read_write": false,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    },
+    {
+      "storage_url": "",
+      "read_write": false,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    },
+    {
+      "storage_url": "",
+      "read_write": true,
+      "mount_point": "",
+      "key": {
+        "kid": "",
+        "kbs": {
+          "resource_uri": ""
+        }
+      }
+    }
+  ]
+}

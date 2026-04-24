@@ -1,0 +1,98 @@
+{
+  "id": "f4f72a88-bab1-11ed-afa1-0242ac120002",
+  "schemaVersion": "0.1",
+  "startTime": "2023-03-14T00:00:00.000Z",
+  "expiryTime": "2024-03-14T00:00:00.000Z",
+  "tdc": "",
+  "tdps": [],
+  "ccrp": "did:web:$CCRP_USERNAME.github.io",
+  "datasets": [
+    {
+      "id": "19517ba8-bab8-11ed-afa1-0242ac120002",
+      "owner": "brats_A",
+      "name": "BraTS_Brain_MRI_set_A",
+      "url": "$S3_ENDPOINT/$S3_BRATS_A_BUCKET/data.img",
+      "provider": "",
+      "key": {
+        "type": "kbs",
+        "properties": {
+          "kid": "BRATSAFilesystemEncryptionKey",
+          "resource_uri": "kbs:///default/keys/BRATSAFilesystemEncryptionKey"
+        }
+      }
+    },
+    {
+      "id": "216d5cc6-bab8-11ed-afa1-0242ac120002",
+      "owner": "brats_B",
+      "name": "BraTS_Brain_MRI_set_B",
+      "url": "$S3_ENDPOINT/$S3_BRATS_B_BUCKET/data.img",
+      "provider": "",
+      "key": {
+        "type": "kbs",
+        "properties": {
+          "kid": "BRATSBFilesystemEncryptionKey",
+          "resource_uri": "kbs:///default/keys/BRATSBFilesystemEncryptionKey"
+        }
+      }
+    },
+    {
+      "id": "2830a144-bab8-11ed-afa1-0242ac120002",
+      "owner": "brats_C",
+      "name": "BraTS_Brain_MRI_set_C",
+      "url": "$S3_ENDPOINT/$S3_BRATS_C_BUCKET/data.img",
+      "provider": "",
+      "key": {
+        "type": "kbs",
+        "properties": {
+          "kid": "BRATSCFilesystemEncryptionKey",
+          "resource_uri": "kbs:///default/keys/BRATSCFilesystemEncryptionKey"
+        }
+      }
+    },
+    {
+      "id": "2a3b0c4e-bab8-11ed-afa1-0242ac120002",
+      "owner": "brats_D",
+      "name": "BraTS_Brain_MRI_set_D",
+      "url": "$S3_ENDPOINT/$S3_BRATS_D_BUCKET/data.img",
+      "provider": "",
+      "key": {
+        "type": "kbs",
+        "properties": {
+          "kid": "BRATSDFilesystemEncryptionKey",
+          "resource_uri": "kbs:///default/keys/BRATSDFilesystemEncryptionKey"
+        }
+      }
+    }
+  ],
+  "purpose": "TRAINING",
+  "constraints": [
+    {
+      "privacy": [
+        {
+          "dataset": "19517ba8-bab8-11ed-afa1-0242ac120002",
+          "epsilon_threshold": "1.5",
+          "delta": "0.01"
+        },
+        {
+          "dataset": "216d5cc6-bab8-11ed-afa1-0242ac120002",
+          "epsilon_threshold": "1.5",
+          "delta": "0.01"
+        },
+        {
+          "dataset": "2830a144-bab8-11ed-afa1-0242ac120002",
+          "epsilon_threshold": "1.5",
+          "delta": "0.01"
+        },
+        {
+          "dataset": "2a3b0c4e-bab8-11ed-afa1-0242ac120002",
+          "epsilon_threshold": "1.5",
+          "delta": "0.01"
+        }
+      ]
+    }
+  ],
+  "terms": {
+    "payment": {},
+    "revocation": {}
+  }
+}
